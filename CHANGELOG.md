@@ -3,7 +3,7 @@
 ## 0.3.0
 - Press the cat for a good second: the yarn grows above its head, is thrown, and the cat plays with it
 - The bowl fills up visibly; the cat leans over it, eats from above and looks up to chew. Leftovers are eaten later
-- Mice climb out of a hole in the card and dig themselves in again or fall off the edge
+- Mice climb out of a hole anywhere on the dashboard: the cat runs there, stalks them and follows them. They dig themselves in again or fall off the edge
 - New claw marks: three fine white scratches that fade away
 - Rounded cards: the cat keeps all paws on the flat part, the yarn rolls down the corner
 - Bigger trees and palms, a whole mountain range, a denser forest, a few towers in the city, an island and a lighthouse at the beach

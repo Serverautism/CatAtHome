@@ -38,3 +38,8 @@ test('pressing throws the yarn at home, on a card and at night, then it goes bac
   const w = make(false); run(w, 30, env({ night: true })); assert.equal(w.cat.act, 'sleep'); w.toss(); let bat = false; run(w, 25, env({ night: true }), (q) => { bat ||= q.cat.act === 'bat'; }); assert.ok(bat); run(w, 30, env({ night: true })); assert.equal(w.cat.act, 'sleep');
 });
 test('if the meal is interrupted it finishes the rest later', () => { for (let i = 0; i < 30; i++) { const w = make(false); w.feed(); let n = 0; while (w.cat.act !== 'eat' && n++ < 900) w.step(DT, env()); run(w, 1.5, env()); const left = w.food; assert.ok(left > 0.3 && left < 1); w.pet(); run(w, 0.5, env()); assert.equal(w.food, left); run(w, 25, env()); assert.equal(w.food, 0); } });
+test('mice also show up on other cards and the cat runs there', () => {
+  let far = 0, near = 0, caught = 0, follow = 0; for (let i = 0; i < 400; i++) { const w = makeRound(); run(w, 12 + (i % 40), env()); if (w.cat.air) continue; w.mouse = null; const from = w.cat.surf; w.start(w.hunt(true)); w.step(DT, env()); const m = w.mouse; if (!m) continue; const s = m.surf; if (s === from) { near++; continue; } far++;
+    let there = false; const seen = new Set(); run(w, 16, env(), (q) => { sane(q); if (q.mouse === m) seen.add(m.st); if (q.cat.surf === s && !q.cat.air && q.mouse === m) there = true; if (there && m.surf && m.surf !== s && q.cat.surf === m.surf) follow++; }); if (there) caught++; }
+  assert.ok(far > 300 && near < 20, `${far} far, ${near} near`); assert.ok(caught / far > 0.97, `arrived ${caught} of ${far}`); assert.ok(follow > 0, 'never follows');
+});

@@ -46,7 +46,7 @@ export const hearts = (g, list, ox = 0, oy = 0) => {
   for (const p of list) {
     if (p.t < 0) continue; const x = Math.round(p.x - ox + Math.sin(p.t * 4) * 2 + (p.k === 'z' ? p.t * 4 : 0)), y = Math.round(p.y - oy - p.t * p.v); g.globalAlpha = clamp(2.2 - p.t, 0, 1);
     const R = (a, b, w) => g.fillRect(x + a, y + b, w, 1);
-    if (p.k === 'z') { g.fillStyle = '#ffffff'; R(0, 0, 4); R(2, 1, 1); R(1, 2, 1); R(0, 3, 4); } else { g.fillStyle = '#ff5c7a'; R(0, 0, 2); R(3, 0, 2); R(0, 1, 5); R(1, 2, 3); R(2, 3, 1); g.fillStyle = '#ffb3c1'; R(0, 0, 1); }
+    if (p.k === 'z') { g.fillStyle = '#ffffff'; R(0, 0, 4); R(2, 1, 1); R(1, 2, 1); R(0, 3, 4); } else if (p.k === '!') { g.fillStyle = 'rgba(20,14,18,.7)'; for (let j = -1; j < 8; j++) R(-1, j, 4); g.fillStyle = '#ffd95e'; for (const j of [0, 1, 2, 3, 5, 6]) R(0, j, 2); } else { g.fillStyle = '#ff5c7a'; R(0, 0, 2); R(3, 0, 2); R(0, 1, 5); R(1, 2, 3); R(2, 3, 1); g.fillStyle = '#ffb3c1'; R(0, 0, 1); }
   } g.globalAlpha = 1;
 };
 export const umbrella = (g, x, y) => {

@@ -107,6 +107,8 @@ export class World {
     if (a === b) return []; const prev = new Map([[a, null]]), q = [a];
     while (q.length) { const s = q.shift(); for (const n of this.surfaces) if (!prev.has(n) && (n === b || !n.home) && this.reach(s, n)) { prev.set(n, s); if (n === b) { const r = []; for (let k = b; k !== a; k = prev.get(k)) r.unshift(k); return r; } q.push(n); } } return [b];
   }
+  /** Can be reached with real jumps, at most four of them */
+  reachable(s) { const r = this.route(this.cat.surf, s); return r.length <= 4 && r.every((n, i) => this.reach(i ? r[i - 1] : this.cat.surf, n)); }
   *goTo(s, x, run) { const c = this.cat; for (const n of this.route(c.surf, s)) { const gx = n === s ? clamp(x, n.x1, n.x2) : clamp(c.x, n.x1, n.x2); yield* this.walk(clamp(gx, c.surf.x1, c.surf.x2), run); yield* this.jump(n, gx); } yield* this.walk(x, run); }
   *eat() { this.busy = 'eat'; yield* this.goTo(this.home, this.bowl - 17, true); this.cat.x = this.bowl - 17; yield* this.face(1); while (this.poured < 1.1) { this.set('sit'); yield; } this.set('eat'); while (this.food > 0) { this.cat.meal = this.food; this.food = Math.max(0, this.food - (yield) / 5.5); } this.love(2); yield* this.act('groom', 3.5); }
   *bedtime() { if (this.cat.surf !== this.home) yield* this.goTo(this.home, this.home.x1 + rnd(0.35, 0.6) * (this.home.x2 - this.home.x1)); yield* this.act('loaf', 1.2); this.set('sleep'); while (true) yield; }
@@ -156,12 +158,19 @@ export class World {
     }
     this.freeBall(); if (this.ball) this.ball.gone ||= 0.001; yield* this.act('happy', 1.4);
   }
-  *hunt() {
-    const c = this.cat, s = c.surf, side = c.x - s.x1 > s.x2 - c.x ? -1 : 1, mx = clamp(c.x + side * rnd(45, 75), s.x1, s.x2); if (Math.abs(mx - c.x) < 26) return;
-    const m = (this.mouse = { x: mx, y: s.y, surf: s, dir: side, st: 'emerge', t: 0, vy: 0, plan: Math.random() < 0.4 ? rnd(22, 50) : 1e9 }); yield* this.face(side); yield* this.act('sit', 1.5);
+  /** A mouse shows up right here or, while roaming, anywhere on the dashboard. The cat runs there, stalks it, pounces and follows it if it gets away */
+  *hunt(far = this.roam && Math.random() < 0.7) {
+    const c = this.cat, ok = (s) => s !== c.surf && s.x2 - s.x1 > 40 && !(s.home && this.env.r) && this.reachable(s);
+    const s = (far && pick(this.surfaces.filter(ok))) || c.surf, away = s !== c.surf; let side = c.x - s.x1 > s.x2 - c.x ? -1 : 1, mx = clamp(c.x + side * rnd(45, 75), s.x1, s.x2);
+    if (away) { side = (c.surf.x1 + c.surf.x2) / 2 < (s.x1 + s.x2) / 2 || (s.x1 < c.surf.x2 && Math.random() < 0.5) ? 1 : -1; mx = side > 0 ? rnd(s.x1 + 34, s.x2) : rnd(s.x1, s.x2 - 34); } else if (Math.abs(mx - c.x) < 26) return;
+    const m = (this.mouse = { x: mx, y: s.y, surf: s, dir: side, st: 'emerge', t: 0, vy: 0, plan: Math.random() < 0.4 ? rnd(22, 50) : 1e9 }); yield* this.face(mx < c.x ? -1 : 1); yield* this.act('sit', away ? 1 : 1.5);
+    if (away) { this.hearts.push({ x: c.x - 1, y: c.y - 27, v: 3, t: 1.3, k: '!' }); yield* this.act('sit', 0.6); yield* this.goTo(s, mx - side * rnd(34, 60), true); if (this.mouse !== m) return; side = m.x < c.x ? -1 : 1; m.dir = side; yield* this.face(side); }
     yield* this.walk(m.x - side * 25, false, 'stalk'); c.wiggle = true; yield* this.act('stalk', 0.9); c.wiggle = false; if (this.mouse !== m || m.st !== 'nibble') return;
     const win = Math.random() < 0.4, run = () => { if (this.mouse === m) { m.st = 'run'; m.t = 0; } }; if (!win) run(); yield* this.jump(s, m.x - side * 4);
-    if (win && this.mouse === m) { m.st = 'held'; yield* this.act('happy', 1.5); run(); yield* this.act('sit', 2); } else { yield* this.act('sit', 0.6); yield* this.walk(c.x + side * 25, true); yield* this.act('sit', 1.6); }
+    if (win && this.mouse === m) { m.st = 'held'; yield* this.act('happy', 1.5); run(); yield* this.act('sit', 2); return; }
+    yield* this.act('sit', 0.4); let last = null; // got away: after it, also down to the next card
+    for (let i = 0; i < 3 && this.mouse === m; i++) { while (this.mouse === m && m.st === 'fall') yield* this.act('sit', 0.1); if (this.mouse !== m) break; last = [m.surf, m.x]; if (m.surf !== c.surf && !this.reachable(m.surf)) break; yield* this.goTo(m.surf, m.x - side * 12, true); }
+    if (last && last[0] === c.surf) { yield* this.walk(last[1] - c.dir * 12, true); yield* this.face(last[1] < c.x ? -1 : 1); yield* this.act('peer', 1.1); } yield* this.act('sit', 1.6); // sniffs where it vanished
   }
   /** The mouse digs itself in */
   flee() { const m = this.mouse; if (m && !['dive', 'fall'].includes(m.st)) { m.st = 'dive'; m.t = 0; } }
@@ -173,7 +182,7 @@ export class World {
       const py = m.y; m.vy += 420 * dt; m.y += m.vy * dt; m.x += m.dir * 34 * dt; const q = m.vy > 0 && this.surfaces.find((k) => !k.home && holds(k, m.x) && py <= k.y + 1 && m.y >= k.y);
       if (q) { m.surf = q; m.y = q.y; m.st = 'run'; m.t = 0; m.plan = rnd(16, 40); } else if (m.y > this.bounds.y2 + 40) this.mouse = null; return;
     }
-    m.y = s.y; if (m.st === 'emerge' && m.t > 1.35) { m.st = 'nibble'; m.t = 0; } if (m.st === 'nibble' && m.t > 14) this.flee(); if (m.st === 'dive' && m.t > 0.75) { this.mouse = null; return; }
+    m.y = s.y; if (m.st === 'emerge' && m.t > 1.35) { m.st = 'nibble'; m.t = 0; } if (m.st === 'nibble' && m.t > 18) this.flee(); if (m.st === 'dive' && m.t > 0.75) { this.mouse = null; return; }
     if (m.st !== 'run') return; const go = 62 * dt; m.x += m.dir * go; m.plan -= go;
     if (s.home) { if (m.x < s.x1 - 6 || m.x > s.x2 + 6 || m.plan < 0) this.flee(); return; }
     m.y = s.y + sink(s, m.x); if (!holds(s, m.x)) { m.st = 'fall'; m.t = 0; m.surf = null; m.vy = -45; } else if (m.plan < 0 && sink(s, m.x + m.dir * 6) < 0.5) this.flee();
