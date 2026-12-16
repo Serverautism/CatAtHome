@@ -1,0 +1,70 @@
+# Greeting card using Bubble Card: name, date, temperature, wind, humidity, sunset.
+# Change weather.forecast_home to your weather entity.
+type: custom:cat-at-home-card
+entity: weather.forecast_home
+cat: orange
+environment: meadow
+house: cottage
+roam: true
+grid_options:
+  columns: 12
+  rows: 3
+card:
+  type: custom:bubble-card
+  card_type: button
+  button_type: state
+  entity: weather.forecast_home
+  rows: 3
+  name: '{% set h = now().hour %}{{ ''Good night'' if h < 5 else ''Good morning'' if h < 11 else ''Hello'' if h < 18 else ''Good evening'' }}, {{ (user or '''').split('' '')[0] }}'
+  state_content: '{{ now().strftime(''%A, %-d %B'') }}'
+  styles: |-
+    .bubble-button-card-container { background: none !important; box-shadow: none !important; }
+    .bubble-button-background { opacity: 0 !important; }
+    .bubble-name { font-size: 20px !important; font-weight: 700 !important; color: #fff !important; text-shadow: 0 1px 4px rgba(0,0,0,.55); }
+    .bubble-state { font-size: 14px !important; color: #fff !important; opacity: 1 !important; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    .bubble-icon-container { background: rgba(10,18,40,.34) !important; }
+    .bubble-icon { color: #fff !important; }
+    .bubble-sub-button { color: #fff !important; background-color: rgba(10,18,40,.5) !important; backdrop-filter: blur(3px); }
+    .hero-temp { background: none !important; backdrop-filter: none; font-size: 40px !important; font-weight: 300 !important; text-shadow: 0 1px 6px rgba(0,0,0,.55); }
+    .hero-temp * { font-size: 40px !important; line-height: 1 !important; }
+  tap_action:
+    action: navigate
+    navigation_path: '#weather'
+  button_action:
+    tap_action:
+      action: navigate
+      navigation_path: '#weather'
+  sub_button:
+    main:
+    - css_class: hero-temp
+      entity: weather.forecast_home
+      name: '{{ state_attr(entity,''temperature'') | round(0) }}°'
+      show_background: false
+      show_icon: false
+      show_name: true
+      tap_action:
+        action: navigate
+        navigation_path: '#weather'
+    bottom:
+    - entity: weather.forecast_home
+      icon: mdi:weather-windy
+      name: '{{ state_attr(entity,''wind_speed'') | round(0) }} km/h'
+      show_name: true
+      tap_action:
+        action: navigate
+        navigation_path: '#weather'
+    - entity: weather.forecast_home
+      icon: mdi:water-percent
+      name: '{{ state_attr(entity,''humidity'') | round(0) }} %'
+      show_name: true
+      tap_action:
+        action: navigate
+        navigation_path: '#weather'
+    - entity: sun.sun
+      icon: '{{ ''mdi:weather-sunset-down'' if is_state(''sun.sun'',''above_horizon'') else ''mdi:weather-sunset-up'' }}'
+      name: '{{ (state_attr(''sun.sun'',''next_setting'') if is_state(''sun.sun'',''above_horizon'') else state_attr(''sun.sun'',''next_rising'')) | as_datetime | as_local | as_timestamp | timestamp_custom(''%H:%M'') }}'
+      show_name: true
+      state_background: false
+      tap_action:
+        action: navigate
+        navigation_path: '#weather'
