@@ -6,7 +6,7 @@ export const TEXT = {
     pixel_size: 'Pixel size', ground_height: 'Ground height (px)', height: 'Minimum height (px)', shade: 'Darken the top so text stays readable', card: 'Card shown on top of the scene (YAML)',
     link: 'Link the little house to your real home', size: 'Size and display',
     help: {
-      roam: 'It leaves its own card, jumps between the other cards and comes home to eat and sleep.', toys: 'At home on its own card, and on the other cards while roaming.',
+      roam: 'It leaves its own card, jumps between the other cards and comes home to eat and sleep.', toys: 'By itself, at home and while roaming. You can always throw the yarn: press the cat for a second.',
       house_lights: 'Optional. While one of these is on, the windows of the little house are lit. Empty: whenever it is dark outside.', house_heating: 'Optional. While one of these is heating, the chimney smokes. Empty: when it is colder than 13 °C outside.',
       pixel_size: '0 = automatic. Larger values make the cat, house and trees bigger.', ground_height: '0 = automatic. Useful to make room for buttons at the bottom.', height: '0 = automatic. In section dashboards the size is set in the Layout tab.', card: 'Any card, for example a greeting card. Empty: only the scene.',
     },
@@ -18,7 +18,7 @@ export const TEXT = {
     pixel_size: 'Pixelgröße', ground_height: 'Bodenhöhe (Pixel)', height: 'Mindesthöhe (Pixel)', shade: 'Oben abdunkeln, damit Text lesbar bleibt', card: 'Karte, die über der Landschaft liegt (YAML)',
     link: 'Das kleine Haus mit deinem echten Zuhause verknüpfen', size: 'Größe und Darstellung',
     help: {
-      roam: 'Sie verlässt ihre Karte, springt zwischen den anderen Karten und kommt zum Fressen und Schlafen heim.', toys: 'Zu Hause auf ihrer Karte und beim Streifzug auch auf den anderen Karten.',
+      roam: 'Sie verlässt ihre Karte, springt zwischen den anderen Karten und kommt zum Fressen und Schlafen heim.', toys: 'Von selbst, zu Hause und beim Streifzug. Das Knäuel kannst du immer werfen: Katze eine Sekunde gedrückt halten.',
       house_lights: 'Freiwillig. Ist eine davon an, leuchten die Fenster des kleinen Hauses. Leer: immer, wenn es draußen dunkel ist.', house_heating: 'Freiwillig. Heizt eines davon, raucht der Schornstein. Leer: wenn es draußen unter 13 °C hat.',
       pixel_size: '0 = automatisch. Größere Werte machen Katze, Haus und Bäume größer.', ground_height: '0 = automatisch. Schafft zum Beispiel unten Platz für Knöpfe.', height: '0 = automatisch. Bei Dashboards mit Abschnitten stellst du die Größe im Reiter „Layout“ ein.', card: 'Eine beliebige Karte, zum Beispiel eine Begrüßung. Leer: nur die Landschaft.',
     },

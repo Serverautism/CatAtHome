@@ -40,83 +40,99 @@ const flowers = (g, X, n = 7) => {
 const far = (X, k) => (X.snow ? X.c('#cfdbe8') : X.c(X.season === 'autumn' ? mix(k, '#b08a4a', 0.4) : k));
 
 /* ----- Trees: drawn once, rows are shifted by the wind ----- */
+// size(z) = canvas size, z = 1 (low card) to 1.35 (high card)
+const odd = (v) => Math.round(v) | 1;
 export const TREES = {
-  fir: { w: 23, h: 27, draw(g, X) {
-    g.fillStyle = X.c('#6b4630'); g.fillRect(10, 20, 3, 7); g.fillStyle = X.c('#523422'); g.fillRect(12, 20, 1, 7);
-    for (let i = 0; i < 21; i++) {
-      const r = Math.round(((i % 7) + 2 + i * 0.22) * 0.85), k = X.snow && i % 7 < 2 ? X.c('#eef5fb') : X.c('#3f8a58');
+  fir: { size: (z) => [odd(23 * z), Math.round(27 * z)], draw(g, X) {
+    const z = X.z || 1, [w, h] = TREES.fir.size(z), m = w >> 1, n = h - Math.round(6 * z), tw = z > 1.2 ? 4 : 3;
+    g.fillStyle = X.c('#6b4630'); g.fillRect(m - 1, n - 1, tw, h - n + 1); g.fillStyle = X.c('#523422'); g.fillRect(m - 2 + tw, n - 1, 1, h - n + 1);
+    for (let i = 0; i < n; i++) {
+      const r = Math.min(m, Math.round(((i % 7) + 2 + i * 0.22) * 0.85)), k = X.snow && i % 7 < 2 ? X.c('#eef5fb') : X.c('#3f8a58');
       for (let x = -r; x <= r; x++) {
-        const n = noise(x, i, 4);
-        g.fillStyle = X.snow && i % 7 < 2 ? k : x > r * 0.35 || i % 7 === 6 ? mix(k, '#0b2a24', 0.28) : n > 0.85 ? mix(k, '#ffffff', 0.18) : k; g.fillRect(11 + x, i, 1, 1);
+        const q = noise(x, i, 4);
+        g.fillStyle = X.snow && i % 7 < 2 ? k : x > r * 0.35 || i % 7 === 6 ? mix(k, '#0b2a24', 0.28) : q > 0.85 ? mix(k, '#ffffff', 0.18) : k; g.fillRect(m + x, i, 1, 1);
       }
     }
   } },
-  round: { w: 23, h: 27, draw(g, X) {
-    g.fillStyle = X.c('#7a5136'); g.fillRect(10, 14, 3, 13); g.fillStyle = X.c('#5d3b26'); g.fillRect(12, 14, 1, 13);
+  round: { size: (z) => [odd(23 * z), Math.round(28 * z)], draw(g, X) {
+    const z = X.z || 1, [w, h] = TREES.round.size(z), m = w >> 1, rx = Math.round(10 * z), ry = Math.round(9 * z), tw = z > 1.2 ? 4 : 3, q = (v) => Math.round(v * z);
+    g.fillStyle = X.c('#7a5136'); g.fillRect(m - 1, q(14), tw, h - q(14)); g.fillStyle = X.c('#5d3b26'); g.fillRect(m - 2 + tw, q(14), 1, h - q(14));
     if (X.season === 'winter') {
-      g.fillStyle = X.c('#7a5136'); for (const [x, y, w, h] of [[6, 9, 1, 6], [7, 14, 3, 1], [16, 7, 1, 7], [13, 13, 3, 1], [11, 3, 1, 12], [4, 7, 2, 2], [17, 5, 2, 2], [9, 5, 2, 1], [8, 3, 1, 3], [13, 4, 2, 1], [14, 2, 1, 3]]) g.fillRect(x, y, w, h);
-      if (X.snow) { g.fillStyle = X.c('#f2f7fb'); for (const [x, y, w] of [[7, 13, 3], [13, 12, 3], [4, 6, 2], [17, 4, 2], [9, 4, 2], [13, 3, 2]]) g.fillRect(x, y, w, 1); }
+      g.fillStyle = X.c('#7a5136'); for (const [x, y, a, b] of [[6, 9, 1, 6], [7, 14, 3, 1], [16, 7, 1, 7], [13, 13, 3, 1], [11, 3, 1, 12], [4, 7, 2, 2], [17, 5, 2, 2], [9, 5, 2, 1], [8, 3, 1, 3], [13, 4, 2, 1], [14, 2, 1, 3]]) g.fillRect(q(x), q(y), Math.max(1, q(x + a) - q(x)), Math.max(1, q(y + b) - q(y)));
+      if (X.snow) { g.fillStyle = X.c('#f2f7fb'); for (const [x, y, a] of [[7, 14, 3], [13, 13, 3], [4, 7, 2], [17, 5, 2], [9, 5, 2], [13, 4, 2]]) g.fillRect(q(x), q(y) - 1, q(a), 1); }
       return;
     }
     const k = X.c({ spring: '#f0a9c2', summer: '#57a552', autumn: '#e08a3a' }[X.season]);
-    for (let y = -9; y <= 9; y++) for (let x = -10; x <= 10; x++) {
-      const d = (x * x) / 100 + (y * y) / 74 + (noise(x, y, 6) - 0.5) * 0.22; if (d > 1) continue;
-      const n = noise(x, y, 7); g.fillStyle = X.snow && y < -5 ? X.c('#f2f7fb') : x + y > 6 ? mix(k, '#1b2a22', 0.28) : n > 0.82 ? mix(k, '#ffffff', 0.22) : n < 0.12 ? mix(k, '#1b2a22', 0.2) : k;
-      g.fillRect(11 + x, 9 + y, 1, 1);
+    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+      const d = (x * x) / (rx * rx) + (y * y) / (ry * ry * 0.92) + (noise(x, y, 6) - 0.5) * 0.22; if (d > 1) continue;
+      const n = noise(x, y, 7); g.fillStyle = X.snow && y < -ry * 0.55 ? X.c('#f2f7fb') : x + y > 6 * z ? mix(k, '#1b2a22', 0.28) : n > 0.82 ? mix(k, '#ffffff', 0.22) : n < 0.12 ? mix(k, '#1b2a22', 0.2) : k;
+      g.fillRect(m + x, ry + y, 1, 1);
     }
   } },
-  apple: { w: 23, h: 27, draw(g, X) {
-    TREES.round.draw(g, X.season === 'spring' ? X : { ...X, season: X.season === 'winter' ? 'winter' : 'summer' });
-    if (X.season === 'summer' || X.season === 'autumn') { g.fillStyle = X.c('#d8343f'); for (const [x, y] of [[5, 8], [9, 4], [14, 7], [10, 12], [17, 10], [6, 13]]) { g.fillRect(x, y, 2, 2); } }
+  apple: { size: (z) => TREES.round.size(z), draw(g, X) {
+    const z = X.z || 1; TREES.round.draw(g, X.season === 'spring' ? X : { ...X, season: X.season === 'winter' ? 'winter' : 'summer' });
+    if (X.season === 'summer' || X.season === 'autumn') { g.fillStyle = X.c('#d8343f'); for (const [x, y] of [[5, 8], [9, 4], [14, 7], [10, 12], [17, 10], [6, 13]]) { g.fillRect(Math.round(x * z), Math.round(y * z), 2, 2); } }
   } },
-  palm: { w: 27, h: 30, draw(g, X) {
-    for (let i = 0; i < 20; i++) { g.fillStyle = X.c(i % 3 ? '#a9794a' : '#835a33'); g.fillRect(Math.round(13 + Math.sin(i * 0.11) * 3), 10 + i, 3, 1); }
-    const k = X.c('#4ba35a'), d = mix(k, '#0b2a24', 0.3);
-    for (const [dx, dy, l] of [[-1, 0.45, 12], [1, 0.45, 12], [-1, -0.25, 10], [1, -0.25, 10], [-0.5, 1.1, 7], [0.5, 1.1, 7]]) for (let t = 0; t < l; t++) { g.fillStyle = t % 3 ? k : d; g.fillRect(Math.round(14 + dx * t), Math.round(9 + dy * t + t * t * 0.045 - 1), 2, 2); }
-    g.fillStyle = X.c('#7a4a28'); g.fillRect(12, 10, 2, 2); g.fillRect(16, 10, 2, 2);
+  palm: { size: (z) => [odd(33 * z), Math.round(37 * z)], draw(g, X) {
+    const z = X.z || 1, [w, h] = TREES.palm.size(z), m = w >> 1, top = Math.round(12 * z), n = h - top, bend = (i) => Math.round(m + Math.sin((1 - i / n) * 1.9) * 3 * z - 2);
+    for (let i = 0; i < n; i++) { const tw = i > n - 4 ? 4 : 3; g.fillStyle = X.c(i % 3 ? '#a9794a' : '#835a33'); g.fillRect(bend(i), top + i, tw, 1); g.fillStyle = X.c('#7a5230'); g.fillRect(bend(i) + tw - 1, top + i, 1, 1); }
+    const k = X.c('#4ba35a'), d = mix(k, '#0b2a24', 0.3), hi = mix(k, '#ffffff', 0.18), cx = bend(0) + 1, cy = top;
+    for (const [dx, dy, l] of [[-1, 0.2, 13], [1, 0.2, 13], [-0.95, -0.42, 12], [0.95, -0.42, 12], [-0.6, 0.75, 9], [0.6, 0.75, 9], [-0.4, -0.85, 8], [0.45, -0.8, 8]]) for (let t = 0; t < l * z; t++) {
+      const x = Math.round(cx + dx * t), y = Math.round(cy + dy * t + (t * t * 0.045) / z); g.fillStyle = t % 3 ? k : d; g.fillRect(x, y, 2, 2); if (t % 2) { g.fillStyle = dy < 0 ? hi : d; g.fillRect(x, y + 2, 1, t > 2 ? 2 : 1); }
+    }
+    g.fillStyle = X.c('#7a4a28'); g.fillRect(cx - 2, cy + 2, 3, 3); g.fillRect(cx + 2, cy + 2, 3, 3); g.fillStyle = X.c('#9c6a40'); g.fillRect(cx - 2, cy + 2, 1, 1); g.fillRect(cx + 2, cy + 2, 1, 1);
   } },
-  lamp: { w: 9, h: 30, stiff: true, draw(g, X) {
-    g.fillStyle = X.c('#3d4453'); g.fillRect(4, 6, 1, 24); g.fillRect(2, 29, 5, 1); g.fillRect(2, 1, 5, 1); g.fillRect(3, 0, 3, 1); g.fillRect(2, 6, 5, 1);
+  lamp: { size: () => [9, 34], stiff: true, draw(g, X) {
+    g.fillStyle = X.c('#3d4453'); g.fillRect(4, 6, 1, 28); g.fillRect(2, 33, 5, 1); g.fillRect(2, 1, 5, 1); g.fillRect(3, 0, 3, 1); g.fillRect(2, 6, 5, 1);
     g.fillStyle = X.lit ? '#ffe08a' : X.c('#cfe0ea'); g.fillRect(3, 2, 3, 4);
     if (X.lit) { g.fillStyle = 'rgba(255,224,138,.22)'; g.fillRect(1, 1, 7, 7); g.fillRect(0, 3, 9, 4); }
   } },
 };
 
+/** A mountain with a lit and a shaded side, gullies and a snow cap */
+const peak = (g, X, px, H, wd, color, seed, cap = 0.34) => {
+  const c = X.c(color), dk = mix(c, '#1d2a44', 0.2), s1 = X.c('#f6f9fd'), s2 = X.c('#cfdcec'), line = H * (X.snow ? 0.78 : cap);
+  for (let i = 0; i < H; i++) {
+    const half = (i / H) * wd * 0.5, L = Math.round(half + noise(i, seed) * 2), R = Math.round(half + noise(i, seed, 2) * 2), y = Math.round(X.gy - H + i), mid = px + Math.sin(i * 0.35 + seed) * 1.6 + (noise(i, seed, 9) - 0.4) * 2;
+    for (let x = Math.round(px - L); x < px + R; x++) { const shade = x >= mid, gully = noise(Math.floor((x + (shade ? -i : i) * 0.55) / 2), seed, 5) > 0.8, on = i < line + noise(x, seed) * 5 + (gully ? 4 : 0); g.fillStyle = on ? (shade ? s2 : s1) : shade !== gully ? dk : c; g.fillRect(x, y, 1, 1); }
+  }
+};
+const range = (g, X, { H, step, wd, colors, seed, cap }) => {
+  const n = Math.ceil(X.w / step) + 1, list = Array.from({ length: n }, (_, i) => [(i + 0.1 + noise(i, seed) * 0.6) * step, H * (0.68 + noise(i, seed, 3) * 0.32), i]);
+  for (const [x, h, i] of list.sort((a, b) => b[1] - a[1])) peak(g, X, x, h, h * wd, colors[i % colors.length], seed + i * 3, cap);
+};
+
 export const ENVIRONMENTS = {
   meadow: {
     trees: [[0.44, 'fir'], [0.8, 'round'], [0.62, 'fir', 420]], play: 0.44,
-    land(g, X) { ridge(g, X, far(X, '#8fbfa0'), 13, 4, 0.019, 4, null); ridge(g, X, far(X, '#5f9e78'), 8, 4.5, 0.03, 1, far(X, '#4f8c68')); grass(g, X); flowers(g, X); },
+    land(g, X) { ridge(g, X, far(X, '#a9cdb6'), 19 * X.z, 4, 0.014, 2, null); ridge(g, X, far(X, '#8fbfa0'), 14 * X.z, 4.5, 0.021, 4, null); ridge(g, X, far(X, '#5f9e78'), 8 * X.z, 4.5, 0.03, 1, far(X, '#4f8c68')); grass(g, X); flowers(g, X); },
   },
   forest: {
     trees: [[0.43, 'fir'], [0.54, 'round'], [0.78, 'fir'], [0.05, 'fir', 260], [0.67, 'round', 380]], play: 0.54,
     land(g, X) {
       const row = (k, base, step, hh, seed) => { g.fillStyle = k; for (let x = -4; x < X.w + 8; x += step) { const H = hh * (0.7 + noise(x, seed) * 0.5), cx = x + noise(x, seed, 2) * 4; for (let i = 0; i < H; i++) { const r = Math.round((i % 6) * 0.45 + (i / H) * 5); g.fillRect(Math.round(cx - r), Math.round(X.gy - base - H + i), r * 2 + 1, 1); } g.fillRect(x, X.gy - base, step + 2, base + 2); } };
-      row(far(X, '#86ad9c'), 8, 9, 22, 1); row(far(X, '#4d8268'), 3, 11, 19, 7); grass(g, X, '#4f8f4c');
+      row(far(X, '#a3c2b6'), 11, 8, 19 * X.z, 4); row(far(X, '#7ba592'), 7, 10, 19 * X.z, 1); row(far(X, '#4d8268'), 3, 12, 17 * X.z, 7); grass(g, X, '#4f8f4c');
       if (!X.snow) for (let i = 0; i < 4; i++) { const x = Math.round((0.1 + 0.85 * noise(i, 5, 3)) * X.w); g.fillStyle = X.c('#f3e6d2'); g.fillRect(x, X.gy - 3, 2, 3); g.fillStyle = X.c('#d8434e'); g.fillRect(x - 1, X.gy - 5, 4, 2); g.fillStyle = X.c('#ffffff'); g.fillRect(x, X.gy - 5, 1, 1); }
     },
   },
   garden: {
     trees: [[0.46, 'apple'], [0.8, 'round'], [0.63, 'apple', 420]], play: 0.46,
     land(g, X) {
-      ridge(g, X, far(X, '#8fbfa0'), 9, 3, 0.022, 2, null);
-      const hk = far(X, '#4b8b4f'); g.fillStyle = hk; g.fillRect(0, X.gy - 10, X.w, 10); for (let x = 0; x < X.w; x++) { if (noise(x, 2) > 0.5) g.fillRect(x, X.gy - 11, 1, 1); for (let y = X.gy - 10; y < X.gy; y++) { const n = noise(x, y, 8); if (n < 0.13) { g.fillStyle = mix(hk, '#0b2a1a', 0.25); g.fillRect(x, y, 1, 1); g.fillStyle = hk; } } }
+      ridge(g, X, far(X, '#a9cdb6'), 20 * X.z, 4, 0.017, 5, null); ridge(g, X, far(X, '#8fbfa0'), 14 * X.z, 4, 0.024, 2, null);
+      const hk = far(X, '#4b8b4f'); g.fillStyle = hk; g.fillRect(0, X.gy - 13, X.w, 13); for (let x = 0; x < X.w; x++) { if (noise(x >> 1, 2) > 0.5) g.fillRect(x, X.gy - 14, 1, 1); for (let y = X.gy - 13; y < X.gy; y++) { const n = noise(x, y, 8); if (n < 0.13) { g.fillStyle = mix(hk, '#0b2a1a', 0.25); g.fillRect(x, y, 1, 1); g.fillStyle = hk; } } }
       const f = X.c('#f4efe4'), fs = X.c('#cfc6b4'); for (let x = 1; x < X.w; x += 6) { g.fillStyle = f; g.fillRect(x, X.gy - 9, 3, 9); g.fillRect(x + 1, X.gy - 10, 1, 1); g.fillStyle = fs; g.fillRect(x + 2, X.gy - 9, 1, 9); } g.fillStyle = f; g.fillRect(0, X.gy - 7, X.w, 1); g.fillRect(0, X.gy - 3, X.w, 1);
       if (X.snow) { g.fillStyle = X.c('#ffffff'); for (let x = 1; x < X.w; x += 6) g.fillRect(x, X.gy - 10, 3, 1); }
       grass(g, X, '#66b85c'); flowers(g, X, 14);
     },
   },
   mountains: {
-    trees: [[0.43, 'fir'], [0.75, 'fir'], [0.83, 'fir'], [0.6, 'fir', 400]], play: 0.43,
+    trees: [[0.43, 'fir'], [0.8, 'fir'], [0.62, 'fir', 430], [0.93, 'fir', 520]], play: 0.43,
     land(g, X) {
-      const A = Math.min(40, X.gy * 0.58);
-      ridge(g, X, X.c('#a9bccd'), 17, 3, 0.04, 5, null); // distant range: no sky between the peaks and the meadow
-      for (const [cx, hh, wd, k] of [[0.5, 0.8, 46, '#93a5bd'], [0.86, 0.95, 54, '#8296b0'], [0.18, 1, 60, '#8296b0'], [0.68, 0.66, 40, '#6f839d']]) {
-        const H = A * hh, c = X.c(k), px = cx * X.w;
-        for (let i = 0; i < H; i++) {
-          const L = Math.round((i / H) * wd * 0.5 + noise(i, cx * 10) * 2), R = Math.round((i / H) * wd * 0.5 + noise(i, cx * 20) * 2), y = Math.round(X.gy - H + i), snowline = H * (X.snow ? 0.75 : 0.32), ridgeX = px + (noise(i, 9) - 0.3) * 3;
-          for (let x = Math.round(px - L); x < px + R; x++) { const cap = i < snowline + noise(x, cx * 9) * 5, dark = x >= ridgeX; g.fillStyle = cap ? X.c(dark ? '#cfdcec' : '#f6f9fd') : dark ? mix(c, '#1d2a44', 0.2) : c; g.fillRect(x, y, 1, 1); }
-        }
-      }
+      const A = Math.min(52, X.gy * 0.66); // a whole range: hazy peaks far away, the main chain, dark foothills
+      ridge(g, X, X.c('#b9c9d8'), 17, 3, 0.04, 5, null);
+      range(g, X, { H: A, step: 27, wd: 1.5, colors: ['#b0c1d3', '#a4b7cb'], seed: 11, cap: 0.3 });
+      range(g, X, { H: A * 0.76, step: 36, wd: 1.7, colors: ['#8b9eb8', '#7f93ae'], seed: 4, cap: 0.27 });
+      range(g, X, { H: A * 0.47, step: 38, wd: 2, colors: ['#6f86a0', '#67809a'], seed: 23, cap: 0 });
       ridge(g, X, far(X, '#7fae92'), 10, 2.5, 0.05, 3, null); ridge(g, X, far(X, '#6aa27a'), 7, 2.5, 0.035, 2, far(X, '#588d69')); grass(g, X, '#6bb25a'); flowers(g, X, 5);
     },
   },
@@ -124,6 +140,9 @@ export const ENVIRONMENTS = {
     trees: [[0.45, 'palm'], [0.81, 'palm'], [0.63, 'palm', 430]], play: 0.45,
     land(g, X) {
       const hz = X.gy - 15, sea = X.c('#3f8fc4'); for (let y = hz; y < X.gy; y++) { g.fillStyle = mix(sea, X.c('#7fcbe0'), (y - hz) / 15); g.fillRect(0, y, X.w, 1); }
+      // a headland with a lighthouse and an island on the horizon
+      for (const [a, b, top, k] of [[0.36, 0.52, 7, '#9cc3b4'], [0.6, 1.12, 13, '#7fb09a']]) { const c = far(X, k), x0 = a * X.w, x1 = b * X.w; for (let x = Math.round(x0); x < Math.min(X.w, x1); x++) { const H = Math.round(Math.sin(((x - x0) / (x1 - x0)) * Math.PI) ** 0.6 * top * X.z * (0.8 + 0.2 * Math.sin(x * 0.17)) + noise(x, 6)); if (H < 1) continue; g.fillStyle = c; g.fillRect(x, hz - H, 1, H); g.fillStyle = mix(c, '#ffffff', 0.14); g.fillRect(x, hz - H, 1, 1); g.fillStyle = X.c('#d9c79a'); g.fillRect(x, hz - 1, 1, 1); } }
+      const lx = Math.round(X.w * 0.69), ly = hz - Math.round(8 * X.z); g.fillStyle = X.c('#f4f1ea'); g.fillRect(lx, ly - 11, 3, 12); g.fillStyle = X.c('#d8434e'); g.fillRect(lx, ly - 8, 3, 2); g.fillRect(lx, ly - 3, 3, 2); g.fillRect(lx, ly - 14, 3, 1); g.fillStyle = X.lit ? '#ffe9a8' : X.c('#5a6a80'); g.fillRect(lx, ly - 13, 3, 2);
       const s = X.snow ? X.c('#f2f7fb') : X.c('#ecd5a0'), lo = mix(s, X.snow ? '#5f7799' : '#8a6234', 0.35);
       for (let x = 0; x < X.w; x++) { const y = Math.round(X.gy - 4 + Math.sin(x * 0.05) * 1.6); g.fillStyle = X.c('#ffffff'); g.fillRect(x, y - 1, 1, 1); g.fillStyle = s; g.fillRect(x, y, 1, X.h - y); }
       for (let y = X.gy + 5; y < X.h; y++) { g.fillStyle = mix(s, lo, Math.min(1, (y - X.gy - 4) / 14)); g.fillRect(0, y, X.w, 1); }
@@ -139,6 +158,14 @@ export const ENVIRONMENTS = {
   city: {
     trees: [[0.43, 'round'], [0.54, 'lamp'], [0.8, 'round'], [0.67, 'lamp', 400]], play: 0.43,
     land(g, X) {
+      { // a few towers behind the skyline
+        const c = X.c('#b3c1d3'), n = Math.max(2, Math.round(X.w / 62)), top = Math.min(58, X.gy * 0.74); for (let i = 0; i < n; i++) {
+          const w = 9 + 2 * Math.round(noise(i, 31) * 2), H = Math.round(top * (0.74 + noise(i, 33) * 0.26)), x = Math.round((i + 0.25 + noise(i, 35) * 0.45) * (X.w / n)), m = x + (w >> 1), kind = i % 3, y0 = X.gy - H; g.fillStyle = c; g.fillRect(x, y0, w, H);
+          if (kind === 0) { g.fillRect(x + 2, y0 - 3, w - 4, 3); g.fillRect(m, y0 - 10, 1, 7); } else if (kind === 1) for (let j = 1; j < 6; j++) g.fillRect(x + j, y0 - j, w - 2 * j, 1); else g.fillRect(x, y0 - 3, w >> 1, 3);
+          g.fillStyle = mix(c, '#101a30', 0.14); g.fillRect(x + w - 2, y0, 2, H); if (X.snow) { g.fillStyle = X.c('#f2f7fb'); g.fillRect(x, y0, w, 1); }
+          for (let y = y0 + 3; y < X.gy - 12; y += 3) for (let a = x + 1; a < x + w - 2; a += 2) { const q = noise(a, y, 37); g.fillStyle = X.lit && q > 0.55 ? (q > 0.85 ? '#ffe9a8' : '#e8bd62') : mix(c, X.lit ? '#0c1428' : '#e6f2fb', 0.3); g.fillRect(a, y, 1, 2); }
+        }
+      }
       for (const [k, lo, hi, st, seed] of [['#a3b3c8', 16, 18, 15, 1], ['#7388a4', 9, 16, 17, 6]]) {
         const c = X.c(k); for (let x = -3, i = 0; x < X.w; i++) {
           const w = Math.round(st * (0.7 + noise(i, seed) * 0.7)), H = Math.round(lo + noise(i, seed, 3) * hi); g.fillStyle = c; g.fillRect(x, X.gy - H, w, H); g.fillStyle = mix(c, '#101a30', 0.18); g.fillRect(x + w - 2, X.gy - H, 2, H);

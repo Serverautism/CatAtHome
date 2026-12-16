@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+- Press the cat for a good second: the yarn grows above its head, is thrown, and the cat plays with it
+- The bowl fills up visibly; the cat leans over it, eats from above and looks up to chew. Leftovers are eaten later
+- Mice climb out of a hole in the card and dig themselves in again or fall off the edge
+- New claw marks: three fine white scratches that fade away
+- Rounded cards: the cat keeps all paws on the flat part, the yarn rolls down the corner
+- Bigger trees and palms, a whole mountain range, a denser forest, a few towers in the city, an island and a lighthouse at the beach
+
 ## 0.2.0
 - Steps match the distance covered: planted paws no longer slide, plus trot and gallop
 - Jumps follow the direction of flight: up, down and across, with a look over the edge before hopping down

@@ -10,8 +10,8 @@
 
 - **Hintergrund für jede Karte:** Bubble Card, Mushroom, Kacheln und andere liegen darüber und bleiben bedienbar.
 - **Echtes Wetter, echter Himmel:** Regen, Schnee, Nebel, Sturm, Gewitter. Die Sonne wandert von links nach rechts in ihrer echten Höhe, im Winter also flacher. Auf- und Untergang haben eigene Farben, der Mond zeigt die echte Phase.
-- **Zum Anfassen:** Katze antippen = streicheln, Napf antippen = füttern, festhalten und ziehen = hochheben. Es gibt keinen Hunger und keine Pflichten.
-- **Streifzug, wenn du willst:** Mit `roam: true` springt sie von Karte zu Karte, jagt Mäuse, spielt mit Wolle, kratzt an Karten und lässt den Schwanz über die Kante baumeln. Ein Tipp auf den Napf ruft sie heim. Standardmäßig ist das aus.
+- **Zum Anfassen:** Katze antippen = streicheln, gut eine Sekunde gedrückt halten = Wollknäuel werfen, Napf antippen = füllen, festhalten und ziehen = hochheben. Es gibt keinen Hunger und keine Pflichten.
+- **Streifzug, wenn du willst:** Mit `roam: true` springt sie von Karte zu Karte, jagt Mäuse, die aus den Karten klettern, spielt mit Wolle, hinterlässt feine Kratzspuren, die wieder verblassen, und lässt den Schwanz über die Kante baumeln. Ein Tipp auf den Napf ruft sie heim. Standardmäßig ist das aus.
 - **Anpassbar:** 8 Katzen, 6 Umgebungen, 6 Häuser, 4 Jahreszeiten, jede Kartengröße. Die Fenster können deinen echten Lampen folgen, der Schornstein deiner echten Heizung.
 
 ![Umgebungen](docs/environments.png)

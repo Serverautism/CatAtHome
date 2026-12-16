@@ -4,6 +4,7 @@ import { COATS } from '../src/coats.js';
 import { ENVIRONMENTS } from '../src/environments.js';
 import { HOUSES } from '../src/houses.js';
 import { WEATHER } from '../src/weather.js';
+import * as P from '../src/props.js';
 import { CatSprite, BW, BH, OX, OY, FRONT } from '../src/cat-sprite.js';
 import { GAITS, stride, leap, pitch } from '../src/gait.js';
 import { TEXT } from '../src/editor-text.js';
@@ -34,5 +35,5 @@ const loopJump = (y1, dx) => (c, t) => { const L = leap(0, y1, y1 > 20 ? 3 : y1 
 const gait = (g, v) => (c, t) => { c.act = g; c.gait = (t * v) / stride(GAITS[g]); }, pose = (a) => (c) => { c.act = a; };
 const POSES = { Walk: gait('walk', 15), Trot: gait('trot', 27), Gallop: gait('run', 60), 'Jump up': loopJump(-70, 4), 'Jump down': loopJump(90, 4), 'Jump across': loopJump(0, 80), 'Look over the edge': pose('peer'), Stalk: gait('stalk', 10), 'Scratch a card': pose('claw'), 'Scratch a tree': pose('post'), Bat: pose('bat'), 'Roll over': pose('roll'), 'Scratch the ear': pose('scritch'), Groom: pose('groom'), Sit: pose('sit'), 'Purr': pose('happy'), Stretch: pose('stretch'), Eat: pose('eat'), 'Lie on the edge': pose('perch'), Loaf: pose('loaf'), Sleep: pose('sleep'), 'Picked up': pose('held') };
 const list = Object.entries(POSES).map(([t, f]) => { const d = document.createElement('div'), c = document.createElement('canvas'); d.className = 'pose'; c.className = 's'; c.width = BW; c.height = BH; c.dataset.pose = t; d.append(c, document.createElement('br'), t); $('poses').append(d); return [c.getContext('2d'), f, { blink: 2, peek: 0, swing: 0, gait: 0, angle: 0, vy: 0, look: 0, t: 0 }]; });
-let spr, coat; window.drawPoses = (t) => { if (coat !== st.cat) { coat = st.cat; spr = new CatSprite(COATS[coat]); } for (const [g, f, c] of list) { c.t = t; c.blink = t % 4 > 3.85 ? -1 : 1; f(c, t); g.clearRect(0, 0, BW, BH); g.fillStyle = '#2c3346'; g.fillRect(6, OY, BW - 12, 1); if (c.act === 'post') { g.fillStyle = '#6b4630'; g.fillRect(OX + 13, 14, 5, OY - 14); } g.drawImage(spr.draw(c, { T: t, wind: 8, day: 1, rim: true }), 0, 0); } };
+let spr, coat; window.drawPoses = (t) => { if (coat !== st.cat) { coat = st.cat; spr = new CatSprite(COATS[coat]); } for (const [g, f, c] of list) { c.t = t; c.blink = t % 4 > 3.85 ? -1 : 1; f(c, t); g.clearRect(0, 0, BW, BH); g.fillStyle = '#2c3346'; g.fillRect(6, OY, BW - 12, 1); if (c.act === 'post') { g.fillStyle = '#6b4630'; g.fillRect(OX + 13, 14, 5, OY - 14); } const eat = c.act === 'eat', food = eat ? Math.max(0, 1 - (t % 7) / 5.5) : 0; c.meal = food; if (eat) P.bowl(g, OX + 17, OY, food, undefined, 9, food > 0, t); g.drawImage(spr.draw(c, { T: t, wind: 8, day: 1, rim: true }), 0, 0); if (eat) P.bowlFront(g, OX + 17, OY); } };
 if (!q.has('still')) { const loop = (n) => { window.drawPoses(n / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }

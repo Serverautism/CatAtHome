@@ -68,22 +68,28 @@ export class CatAtHomeCard extends HTMLElement {
     if (!this._S || !this._scene.w) return; const w = this._w, c = w.cat, g = this._g, S = this._S, T = (this._T += dt), e = (this._e = readEnv(this._hass, this._c)), sc = this._scene;
     const roam = this._roams && this._roamer.attach(); if (w.roam !== roam) { w.roam = roam; if (!roam && (c.over || c.air)) { c.over = c.air = false; c.surf = w.home; w.gen = null; c.x = clamp(c.x, w.home.x1, w.home.x2); c.y = w.home.y; } }
     if (roam && (this._scan -= dt) <= 0) { this._scan = 0.6; w.setSurfaces(...this._roamer.scan(S)); } else if (!roam && w.surfaces.length > 1) w.setSurfaces([]); if (!this._c.roam) this._roamer.detach();
-    if (dt) w.step(dt, e); if (sc.thunder) { w.scare(); sc.thunder = false; }
+    this._hold(); if (dt) w.step(dt, e); if (sc.thunder) { w.scare(); sc.thunder = false; }
     const img = this._sprite.draw(c, { T, wind: c.over ? 4 : e.wind, day: c.over ? 1 : e.day, rim: c.over, scarf: !c.over && e.n && e.temp < 6 }); const X = Math.round(c.x), Y = Math.round(c.y);
     if (this._vis !== false) {
-      sc.draw(g, e, T, dt); const tint = sc._tint(e); P.bowl(g, w.bowl, sc.gy, w.food, tint); if (e.state === 'sunny' && e.day > 0.6 && !e.night && sc.gy > 40 && e.season !== 'winter') P.butterfly(g, sc.w, sc.gy, T, tint);
-      if (w.mouse?.surf.home) P.mouse(g, w.mouse, T); if (!c.over) {
-        if (!c.held && !c.air) { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(X - 12, Y, 24, 2); } g.save(); g.translate(X, Y - OY); if (c.dir < 0 && !FRONT.has(c.act)) g.scale(-1, 1); g.drawImage(img, -OX, 0); g.restore();
-        if (this._dry(e)) P.umbrella(g, X + (FRONT.has(c.act) ? 0 : 3 * c.dir), Y - (c.act === 'sleep' ? 21 : c.act === 'eat' ? 22 : 30));
+      sc.draw(g, e, T, dt); const tint = sc._tint(e); P.bowl(g, w.bowl, sc.gy, w.food, tint, w.poured, c.act === 'eat' && !c.over, T); if (e.state === 'sunny' && e.day > 0.6 && !e.night && sc.gy > 40 && e.season !== 'winter') P.butterfly(g, sc.w, sc.gy, T, tint);
+      if (w.mouse?.surf?.home) P.mouse(g, w.mouse, T); if (!c.over) {
+        if (!c.held && !c.air) { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(X - 12, Y, 24, 2); } g.save(); g.translate(X, Y - OY); if (c.dir < 0 && !FRONT.has(c.act)) g.scale(-1, 1); g.drawImage(img, -OX, 0); g.restore(); if (c.act === 'eat') P.bowlFront(g, w.bowl, sc.gy, tint);
+        if (this._dry(e)) P.umbrella(g, X + (FRONT.has(c.act) ? 0 : 3 * c.dir), Y - (c.act === 'sleep' ? 21 : c.act === 'eat' ? 26 : 30));
       }
-      const b = w.ball; if (b && (b.surf ? b.surf.home : w.atHome)) P.ball(g, b.x, b.y, b.r, b.gone ? 1 - b.gone / 0.6 : 1); if (!c.over) P.hearts(g, w.hearts);
+      const b = w.ball; if (b && (b.surf ? b.surf.home : w.atHome)) P.ball(g, b.x, b.y, b.r, b.gone ? 1 - b.gone / 0.6 : 1); if (!c.over) { P.hearts(g, w.hearts); if (w.charge) P.charge(g, X, Y, w.charge, T); }
       const dry = !c.over && this._dry(e); sc.front(g, e, T, dt, dry ? (x, y) => Math.abs(x - c.x - 2 * c.dir) < 15 && y > sc.gy - 29 : null);
     }
     if (roam) this._roamer.render(w, img, S, { T });
   }
   _dry(e) { const c = this._w.cat; return e.r && !c.held && !c.air && !['scared', 'post', 'roll', 'turn'].includes(c.act) && this._scene.gy > 34; }
 
-  /* ---------- Tapping and picking up ---------- */
+  /** Pressing the cat: the yarn grows above its head and is thrown when it is complete */
+  _hold() {
+    const d = this._d, w = this._w; if (!d || d.k !== 'cat' || d.drag || d.done) { w.charge = 0; return; } const t = performance.now() - d.at; w.charge = clamp((t - 300) / (HOLD - 300), 0, 1);
+    if (t >= HOLD) { d.done = true; w.toss(); this.dispatchEvent(new CustomEvent('haptic', { detail: 'light', bubbles: true, composed: true })); }
+  }
+
+  /* ---------- Tapping, pressing and picking up ---------- */
   _at(e) { const p = e.touches?.[0] || e.changedTouches?.[0] || e, r = this._box.getBoundingClientRect(); const k = (this._S * r.width) / (this._box.offsetWidth || 1) || 1; return { x: (p.clientX - r.left) / k, y: (p.clientY - r.top) / k, cx: p.clientX, cy: p.clientY, in: p.clientX >= r.left && p.clientX <= r.right && p.clientY >= r.top && p.clientY <= r.bottom }; }
   _what(e) {
     const p = this._at(e), path = e.composedPath(), w = this._w, c = w.cat, box = path.includes(this._box); if (!box && (!c.over || this._roamer.blocked || !path.includes(this._roamer.view) || path.some((n) => n.classList?.contains?.('bubble-pop-up')))) { if (!(w.ball && !w.ball.surf?.home && path.includes(this._roamer.view) && !this._roamer.blocked)) return null; }
@@ -92,15 +98,16 @@ export class CatAtHomeCard extends HTMLElement {
   }
   _pointer(e) {
     if (!this._S || this._preview || !this._c || !this.isConnected) return; const t = e.type, w = this._w, stop = () => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
-    if (t === 'pointerdown') { const k = e.button ? null : this._what(e); this._d = k ? { k, id: e.pointerId, ...this._at(e), at: performance.now() } : null; if (k) stop(); return; }
-    const d = this._d; if (!d) { if (this._eat && performance.now() - this._eat < 400 && (t === 'click' || t.startsWith('mouse') || t === 'touchend')) stop(); return; }
+    if (t === 'pointerdown') { const k = e.button ? null : this._what(e); this._d = k ? { k, id: e.pointerId, ...this._at(e), at: performance.now(), slop: e.pointerType === 'touch' ? 12 : 7 } : null; if (k) { if (k === 'cat') w.attend(); stop(); } return; }
+    const d = this._d; if (!d) { if (this._eat && performance.now() - this._eat < 400 && (t === 'click' || t === 'contextmenu' || t.startsWith('mouse') || t === 'touchend')) stop(); return; }
     if (t === 'pointermove') {
-      if (e.pointerId !== d.id) return; const p = this._at(e); if (d.k === 'cat' && !d.drag && Math.hypot(p.cx - d.cx, p.cy - d.cy) > 7) { d.drag = true; w.grab(); } if (d.drag) { w.dragTo(p.x, p.y + 27); stop(); } return;
+      if (e.pointerId !== d.id) return; const p = this._at(e); if (d.k === 'cat' && !d.drag && !d.done && Math.hypot(p.cx - d.cx, p.cy - d.cy) > d.slop) { d.drag = true; w.grab(); } if (d.drag) { w.dragTo(p.x, p.y + 27); stop(); } return;
     }
     if (t === 'pointerup' || t === 'pointercancel') {
-      if (e.pointerId !== d.id) return; this._d = null; this._eat = performance.now(); stop(); if (d.drag) { w.drop(this._at(e).in); return; } if (t === 'pointercancel') return;
+      if (e.pointerId !== d.id) return; this._d = null; this._eat = performance.now(); stop(); if (d.drag) { w.drop(this._at(e).in); return; } if (t === 'pointercancel' || d.done) return;
       if (d.k === 'cat') w.pet(); else if (d.k === 'bowl') w.feed(); else w.kick(d.x < w.ball?.x ? 1 : -1); return;
     } stop();
   }
 }
-const EVENTS = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click'];
+const EVENTS = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click', 'contextmenu'];
+const HOLD = 1200; // milliseconds until the yarn is thrown

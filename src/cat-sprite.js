@@ -96,11 +96,17 @@ export class CatSprite {
         const d = Math.min(1, c.t / 0.18); tail(-12, -12, 10, true, 3, 5); leg(-10, 0, 0, 0, -7); leg(-6, 0, 0, 1, -7); leg(3, 1, 0, 1, -4); leg(7, 1, 0, 0, -4);
         turned(-2, -9 + d, 0.16 * d, () => { px(-7, -4, 14, 1, 'b'); px(-9, -3, 18, 1, 'b'); px(-10, -2, 20, 5, 'b'); px(-9, 3, 18, 1, 'y'); pattern(-9, -4, 4); }); head(7, -14 + Math.round(d * 5), 'wide'); break;
       }
-      case 'eat': case 'bat': case 'stretch': {
-        const eat = c.act === 'eat', str = c.act === 'stretch', hit = Math.sin(c.t * 13) > 0;
-        tail(-12, -11, 10, true, 3, eat ? 3 : 4); leg(-10, 0, 0, 0); leg(-6, 0, 0, 1); leg(1, str ? 5 : 0, 0, 1); if (eat || str) leg(5, str ? 6 : 0, 0, 0);
+      case 'eat': { // leans over the bowl (its middle is at x = 17), the snout is inside; the emptier the bowl, the deeper. Now and then it looks up and chews
+        const q = c.t % 2.6, up = c.t > 0.5 && q < 0.6 ? 1 : 0, bite = up ? 0 : Math.sin(T * 11) > 0 ? 1 : 0, y = -14 - Math.round((c.meal ?? 0.5) * 3) + bite - up * 4;
+        tail(-12, -12, 10, true, 3, 3); leg(-10, 0, 0, 0, -7); leg(-6, 0, 0, 1, -7); leg(1, 1, 0, 1, -5); leg(5, 1, 0, 0, -5);
+        turned(-2, -9, 0.14, () => { px(-7, -4, 14, 1, 'b'); px(-9, -3, 18, 1, 'b'); px(-10, -2, 20, 5, 'b'); px(-9, 3, 18, 1, 'y'); pattern(-9, -4, 4); }); px(4, -13, 8, 6, 'b'); px(7, y + 6 - bite, 7, 6, 'b'); px(8, y + 4 - bite, 5, 3, 'b');
+        head(11, y, up ? 'open' : 'closed'); if (up) px(16 + (Math.sin(T * 14) > 0 ? 1 : 0), y + 9, 2, 1, 'w'); break;
+      }
+      case 'bat': case 'stretch': {
+        const str = c.act === 'stretch', hit = Math.sin(c.t * 13) > 0;
+        tail(-12, -11, 10, true, 3, 4); leg(-10, 0, 0, 0); leg(-6, 0, 0, 1); leg(1, str ? 5 : 0, 0, 1); if (str) leg(5, 6, 0, 0);
         if (str) turned(-2, -8, 0.2, () => { px(-7, -4, 14, 1, 'b'); px(-9, -3, 18, 1, 'b'); px(-10, -2, 20, 5, 'b'); px(-9, 3, 18, 1, 'y'); pattern(-9, -4, 4); }); else trunk(-12);
-        if (eat) head(6, -9 + (Math.sin(T * 9) > 0 ? 1 : 0), 'closed'); else if (str) head(8, -12, 'closed'); else { px(7, hit ? -9 : -6, 8, 3, 'g'); px(14, hit ? -10 : -6, 3, 4, 'f'); head(3, -19, eyes); } break;
+        if (str) head(8, -12, 'closed'); else { px(7, hit ? -9 : -6, 8, 3, 'g'); px(14, hit ? -10 : -6, 3, 4, 'f'); head(3, -19, eyes); } break;
       }
       case 'claw': { // scratching the surface it stands on: rump up, front paws raking in turn
         const r = c.t * 9, p1 = Math.round(Math.sin(r) * 3), p2 = Math.round(Math.sin(r + Math.PI) * 3), l1 = Math.cos(r) > 0 ? 1 : 0, l2 = Math.cos(r + Math.PI) > 0 ? 1 : 0;

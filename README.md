@@ -13,8 +13,8 @@
 - **Works as a background.** Put any card on top: Bubble Card, Mushroom, tiles, entities … it stays fully usable.
 - **No other custom card needed.** Roaming works on Home Assistant's built-in cards too (tiles, entities, thermostat, stacks …), in sections, masonry and sidebar views. Bubble Card and Mushroom are supported, not required.
 - **Real weather and sky.** Rain, snow, fog, storm and lightning. The sun moves from left to right with its real height, lower in winter. Sunrise and sunset have their own colours, and the moon shows its real phase.
-- **Interactive.** Tap the cat to pet it, tap the bowl to feed it, pick it up and put it down somewhere else. No chores: it never gets hungry or sad.
-- **Optional roaming.** With `roam: true` it leaves its card, jumps from card to card, chases mice, plays with yarn, scratches your cards and dangles its tail over the edge. Tap the bowl and it runs home. Off by default.
+- **Interactive.** Tap the cat to pet it, press it for a good second to throw a ball of yarn, tap the bowl to fill it, drag the cat to pick it up and put it down somewhere else. No chores: it never gets hungry or sad.
+- **Optional roaming.** With `roam: true` it leaves its card, jumps from card to card, chases mice that climb out of your cards, plays with yarn, leaves faint claw marks that fade away and dangles its tail over the edge. Tap the bowl and it runs home. Off by default.
 - **Yours.** 8 cats, 6 environments, 6 houses, 4 seasons, every card size. Windows can follow your real lights and the chimney your real heating.
 - **Light.** One file, no image files, no dependencies, no network requests. It pauses when it is not visible and respects *reduce motion*.
 
@@ -68,7 +68,7 @@ A complete greeting card with Bubble Card: [docs/greeting-bubble-card.yaml](docs
 | `house` | `cottage` | `cottage`, `halftimber`, `beachhouse`, `modern`, `cabin`, `townhouse`, `none` |
 | `season` | `auto` | `auto`, `spring`, `summer`, `autumn`, `winter` |
 | `roam` | `false` | The cat may walk across the whole dashboard |
-| `toys` | `true` | Plays with yarn and mouse, at home and while roaming |
+| `toys` | `true` | Plays with yarn and mouse by itself, at home and while roaming. Pressing the cat always throws the yarn |
 | `sleep_from`, `sleep_to` | `22`, `7` | When it sleeps (full hours) |
 | `house_lights` | – | Windows light up while one of these entities is on. Without it: whenever it is dark |
 | `house_heating` | – | Chimney smokes while one of these is heating. Without it: below 13° |

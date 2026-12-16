@@ -31,7 +31,7 @@ export class Scene {
   resize(L) { Object.assign(this, L); this.clouds = []; this.landKey = this.skyKey = ''; this.houseX = Math.round(this.w < 130 ? 22 : clamp(this.w * 0.24, 40, 90)); }
   get def() { return ENVIRONMENTS[this.c.environment]; }
   get house() { return this.c.house !== 'none' && this.w > 70 && this.gy > 30 ? HOUSES[this.c.house] : null; }
-  trees() { return this.def.trees.filter(([x, k, min]) => this.gy > 26 && (min || 110) <= this.w * (min ? 2 : 1) && (!this.house || x * this.w > this.houseX + 24)); }
+  trees() { return this.def.trees.filter(([x, k, min]) => this.gy > 26 && (min || 110) <= this.w * (min ? 2 : 1) && (!this.house || x * this.w > this.houseX + 30)); }
   get playX() { return Math.round(clamp(this.def.play * this.w, 30, this.w - 34)); }
 
   _tint(e) { // daytime colour -> colour in the current light
@@ -64,7 +64,7 @@ export class Scene {
 
   draw(g, e, T, dt) {
     const { w, h, gy } = this, c = this._tint(e), snow = !!e.n || (e.temp < 0 && e.season === 'winter' && !e.r), lit = e.day < 0.55, B = Math.round;
-    const X = { w, h, gy, c, snow, season: e.season, lit }, key = [B(e.day * 24), B(e.low * 16), e.morning, e.state, snow, e.season, e.lit, w, h].join();
+    const X = { w, h, gy, c, snow, season: e.season, lit, z: clamp(gy / 48, 1, 1.35) }, key = [B(e.day * 24), B(e.low * 16), e.morning, e.state, snow, e.season, e.lit, w, h].join();
     const sk = key + B(e.p * 160) + B(e.elevation * 2);
     if (sk !== this.skyKey) { this.skyKey = sk; this.sky = this._sky(e, X); }
     g.drawImage(this.sky, 0, 0);
@@ -88,9 +88,9 @@ export class Scene {
     if (this.house) { g.drawImage(this.houseImg, this.houseX - 20, gy - 40); this._smoke(g, e, T); }
     const sway = clamp(e.wind / 20, 0, 2.6);
     for (const [x, k] of this.trees()) {
-      const t = TREES[k]; let im = this.sprites[k]; if (!im) { const [tc, tg] = canvas(t.w, t.h); t.draw(tg, X); im = this.sprites[k] = tc; }
-      const X0 = B(x * w - t.w / 2), Y0 = gy - t.h + 1;
-      if (t.stiff || sway < 0.3) g.drawImage(im, X0, Y0); else { const s = Math.sin(T * 1.6 + x * 9) * sway; for (let j = 0; j < t.h; j += 3) g.drawImage(im, 0, j, t.w, 3, X0 + B(s * (1 - j / t.h)), Y0 + j, t.w, 3); }
+      const t = TREES[k]; let im = this.sprites[k]; if (!im) { const [tc, tg] = canvas(...t.size(X.z)); t.draw(tg, X); im = this.sprites[k] = tc; }
+      const W = im.width, H = im.height, X0 = B(x * w) - (W >> 1), Y0 = gy - H + 1;
+      if (t.stiff || sway < 0.3) g.drawImage(im, X0, Y0); else { const s = Math.sin(T * 1.6 + x * 9) * sway; for (let j = 0; j < H; j += 3) g.drawImage(im, 0, j, W, 3, X0 + B(s * (1 - j / H)), Y0 + j, W, 3); }
     }
   }
   _clouds(g, e, dt) {
