@@ -11,6 +11,7 @@
 ## Features
 
 - **Works as a background.** Put any card on top: Bubble Card, Mushroom, tiles, entities … it stays fully usable.
+- **No other custom card needed.** Roaming works on Home Assistant's built-in cards too (tiles, entities, thermostat, stacks …), in sections, masonry and sidebar views. Bubble Card and Mushroom are supported, not required.
 - **Real weather and sky.** Rain, snow, fog, storm and lightning. The sun moves from left to right with its real height, lower in winter. Sunrise and sunset have their own colours, and the moon shows its real phase.
 - **Interactive.** Tap the cat to pet it, tap the bowl to feed it, pick it up and put it down somewhere else. No chores: it never gets hungry or sad.
 - **Optional roaming.** With `roam: true` it leaves its card, jumps from card to card, chases mice, plays with yarn, scratches your cards and dangles its tail over the edge. Tap the bowl and it runs home. Off by default.
@@ -26,7 +27,7 @@
 
 ## Install
 
-Tested with Home Assistant 2026.12, Bubble Card 3.4 and Mushroom 5.4.
+Tested with Home Assistant 2026.12 and its built-in cards, and with the optional Bubble Card 3.4 and Mushroom 5.4.
 
 ### HACS
 1. HACS → ⋮ → **Custom repositories** → add `https://github.com/Serverautism/CatAtHome`, type **Dashboard**.

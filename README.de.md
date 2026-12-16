@@ -23,7 +23,7 @@
 
 ## Einbauen
 
-Getestet mit Home Assistant 2026.12, Bubble Card 3.4 und Mushroom 5.4.
+Getestet mit Home Assistant 2026.12 und seinen Standardkarten sowie mit Bubble Card 3.4 und Mushroom 5.4 (beide nicht nötig). Auch die Streifzüge funktionieren auf Standardkarten.
 
 **Mit HACS:** HACS → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Serverautism/CatAtHome`, Typ **Dashboard**. Dann **Cat at Home** herunterladen und die Seite neu laden.
 
