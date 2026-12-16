@@ -35,7 +35,7 @@ Tested with Home Assistant 2026.12 and its built-in cards, and with the optional
 
 ### By hand
 1. Copy `dist/cat-at-home-card.js` to `/config/www/`.
-2. Settings → Dashboards → ⋮ → Resources → add `/local/cat-at-home-card.js?v=0.2.0` as **JavaScript module**.
+2. Settings → Dashboards → ⋮ → Resources → add `/local/cat-at-home-card.js?v=0.3.0` as **JavaScript module**.
 
 Then edit a dashboard → **Add card** → **Cat at Home**. Everything can be set in the visual editor.
 

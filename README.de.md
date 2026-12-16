@@ -27,7 +27,7 @@ Getestet mit Home Assistant 2026.12 und seinen Standardkarten sowie mit Bubble C
 
 **Mit HACS:** HACS → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Serverautism/CatAtHome`, Typ **Dashboard**. Dann **Cat at Home** herunterladen und die Seite neu laden.
 
-**Von Hand:** `dist/cat-at-home-card.js` nach `/config/www/` kopieren. Danach unter Einstellungen → Dashboards → ⋮ → Ressourcen `/local/cat-at-home-card.js?v=0.2.0` als **JavaScript-Modul** eintragen.
+**Von Hand:** `dist/cat-at-home-card.js` nach `/config/www/` kopieren. Danach unter Einstellungen → Dashboards → ⋮ → Ressourcen `/local/cat-at-home-card.js?v=0.3.0` als **JavaScript-Modul** eintragen.
 
 Anschließend Dashboard bearbeiten → **Karte hinzufügen** → **Cat at Home**. Alles lässt sich im Editor einstellen. Die vollständige Liste der Optionen steht in der [englischen Anleitung](README.md#options), eine fertige Begrüßungskarte in [docs/greeting-bubble-card.yaml](docs/greeting-bubble-card.yaml).
 
