@@ -25,9 +25,14 @@
 
 Getestet mit Home Assistant 2026.12 und seinen Standardkarten sowie mit Bubble Card 3.4 und Mushroom 5.4 (beide nicht nötig). Auch die Streifzüge funktionieren auf Standardkarten.
 
-**Mit HACS:** HACS → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Serverautism/CatAtHome`, Typ **Dashboard**. Dann **Cat at Home** herunterladen und die Seite neu laden.
+**Marketplace (ab Home Assistant 2026.11):**
+1. Einstellungen → **Marketplace** → oben rechts **Add from link**.
+2. `https://github.com/Serverautism/CatAtHome` eintragen und hinzufügen. Fragt er nach dem Typ, **Dashboard** wählen. Dafür muss ein GitHub-Konto verbunden sein, Home Assistant fragt danach.
+3. **Cat at Home** öffnen, installieren und den Browser neu laden.
 
-**Von Hand:** `dist/cat-at-home-card.js` nach `/config/www/` kopieren. Danach unter Einstellungen → Dashboards → ⋮ → Ressourcen `/local/cat-at-home-card.js?v=0.3.0` als **JavaScript-Modul** eintragen.
+**HACS (ältere Versionen):** HACS → ⋮ → **Benutzerdefinierte Repositories** → `https://github.com/Serverautism/CatAtHome`, Typ **Dashboard**. Dann **Cat at Home** herunterladen und die Seite neu laden.
+
+**Von Hand:** `dist/cat-at-home-card.js` nach `/config/www/` kopieren. Danach unter Einstellungen → Dashboards → ⋮ → Ressourcen `/local/cat-at-home-card.js?v=0.3.1` als **JavaScript-Modul** eintragen.
 
 Anschließend Dashboard bearbeiten → **Karte hinzufügen** → **Cat at Home**. Alles lässt sich im Editor einstellen. Die vollständige Liste der Optionen steht in der [englischen Anleitung](README.md#options), eine fertige Begrüßungskarte in [docs/greeting-bubble-card.yaml](docs/greeting-bubble-card.yaml).
 

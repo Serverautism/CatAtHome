@@ -1,6 +1,6 @@
 // Draws the cat from parts (no image files), then adds fur texture, light and an outline
 import { canvas, noise, rgb, clamp } from './util.js';
-import { GAITS, paw } from './gait.js';
+import { GAITS, paw, BOWL } from './gait.js';
 
 export const BW = 84, BH = 76, OX = 42, OY = 60; // buffer size and origin (middle of the paws)
 export const FRONT = new Set(['sit', 'happy', 'groom', 'scared', 'held', 'scritch', 'turn']); // poses that are never mirrored
@@ -96,11 +96,12 @@ export class CatSprite {
         const d = Math.min(1, c.t / 0.18); tail(-12, -12, 10, true, 3, 5); leg(-10, 0, 0, 0, -7); leg(-6, 0, 0, 1, -7); leg(3, 1, 0, 1, -4); leg(7, 1, 0, 0, -4);
         turned(-2, -9 + d, 0.16 * d, () => { px(-7, -4, 14, 1, 'b'); px(-9, -3, 18, 1, 'b'); px(-10, -2, 20, 5, 'b'); px(-9, 3, 18, 1, 'y'); pattern(-9, -4, 4); }); head(7, -14 + Math.round(d * 5), 'wide'); break;
       }
-      case 'eat': { // leans over the bowl (its middle is at x = 17), the snout is inside; the emptier the bowl, the deeper. Now and then it looks up and chews
-        const q = c.t % 2.6, up = c.t > 0.5 && q < 0.6 ? 1 : 0, bite = up ? 0 : Math.sin(T * 11) > 0 ? 1 : 0, y = -14 - Math.round((c.meal ?? 0.5) * 3) + bite - up * 4;
-        tail(-12, -12, 10, true, 3, 3); leg(-10, 0, 0, 0, -7); leg(-6, 0, 0, 1, -7); leg(1, 1, 0, 1, -5); leg(5, 1, 0, 0, -5);
-        turned(-2, -9, 0.14, () => { px(-7, -4, 14, 1, 'b'); px(-9, -3, 18, 1, 'b'); px(-10, -2, 20, 5, 'b'); px(-9, 3, 18, 1, 'y'); pattern(-9, -4, 4); }); px(4, -13, 8, 6, 'b'); px(7, y + 6 - bite, 7, 6, 'b'); px(8, y + 4 - bite, 5, 3, 'b');
-        head(11, y, up ? 'open' : 'closed'); if (up) px(16 + (Math.sin(T * 14) > 0 ? 1 : 0), y + 9, 2, 1, 'w'); break;
+      case 'eat': { // leans over the bowl (its middle is at x = BOWL), the snout is inside; the emptier the bowl, the deeper. Now and then it looks up and chews
+        const q = c.t % 2.6, up = c.t > 0.5 && q < 0.6 ? 1 : 0, bite = up ? 0 : Math.sin(T * 11) > 0 ? 1 : 0, y = -14 - Math.round((c.meal ?? 0.5) * 3) + bite - up * 4, hx = BOWL - 6;
+        tail(-13, -12, 10, true, 3, 3); leg(-11, 0, 0, 0, -7); leg(-7, 0, 0, 1, -7); leg(-2, 0, 0, 1, -5); leg(2, 0, 0, 0, -5);
+        turned(-3, -9, 0.12, () => { px(-7, -4, 14, 1, 'b'); px(-9, -3, 18, 1, 'b'); px(-10, -2, 20, 5, 'b'); px(-9, 3, 18, 1, 'y'); pattern(-9, -4, 4); });
+        for (let i = 0; i < 4; i++) { const t = Math.min(-11, y + 7 - i), e = -5 - i; px(3 + i, Math.max(y + 2, Math.min(t, -11)), 2, Math.max(2, e - Math.max(y + 2, Math.min(t, -11))), 'b'); } // short neck, the head sits right at the shoulders
+        head(hx, y, up ? 'open' : 'closed'); if (up) px(hx + 5 + (Math.sin(T * 14) > 0 ? 1 : 0), y + 9, 2, 1, 'w'); break;
       }
       case 'bat': case 'stretch': {
         const str = c.act === 'stretch', hit = Math.sin(c.t * 13) > 0;

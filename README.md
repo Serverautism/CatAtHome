@@ -29,13 +29,18 @@
 
 Tested with Home Assistant 2026.12 and its built-in cards, and with the optional Bubble Card 3.4 and Mushroom 5.4.
 
-### HACS
+### Marketplace (Home Assistant 2026.11 or newer)
+1. Settings → **Marketplace** → **Add from link** (top right).
+2. Enter `https://github.com/Serverautism/CatAtHome` and select **Add**. If it asks for a type, choose **Dashboard**. Home Assistant needs a connected GitHub account for this and asks for it.
+3. Open **Cat at Home**, install it and reload the browser.
+
+### HACS (older versions)
 1. HACS → ⋮ → **Custom repositories** → add `https://github.com/Serverautism/CatAtHome`, type **Dashboard**.
 2. Download **Cat at Home** and reload the browser.
 
 ### By hand
 1. Copy `dist/cat-at-home-card.js` to `/config/www/`.
-2. Settings → Dashboards → ⋮ → Resources → add `/local/cat-at-home-card.js?v=0.3.0` as **JavaScript module**.
+2. Settings → Dashboards → ⋮ → Resources → add `/local/cat-at-home-card.js?v=0.3.1` as **JavaScript module**.
 
 Then edit a dashboard → **Add card** → **Cat at Home**. Everything can be set in the visual editor.
 

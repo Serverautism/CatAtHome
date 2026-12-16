@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- Eating: the cat stands closer to the bowl, its neck has a normal length again
+- Install steps for the Home Assistant Marketplace
+
 ## 0.3.0
 - Press the cat for a good second: the yarn grows above its head, is thrown, and the cat plays with it
 - The bowl fills up visibly; the cat leans over it, eats from above and looks up to chew. Leftovers are eaten later

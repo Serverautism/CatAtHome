@@ -4,7 +4,7 @@
  * x1..x2 is where the middle of the cat may stand with all paws on the flat part, e1..e2 are the real ends of the card, r its corner radius.
  */
 import { rnd, pick, clamp } from './util.js';
-import { GAITS, stride, leap, pitch } from './gait.js';
+import { GAITS, stride, leap, pitch, BOWL } from './gait.js';
 
 const UP = 135, DOWN = 240, GAP = 95; // how far a single jump may reach
 const SPEED = { walk: 15, trot: 27, run: 60, stalk: 10 }, GRAV = 520;
@@ -110,7 +110,7 @@ export class World {
   /** Can be reached with real jumps, at most four of them */
   reachable(s) { const r = this.route(this.cat.surf, s); return r.length <= 4 && r.every((n, i) => this.reach(i ? r[i - 1] : this.cat.surf, n)); }
   *goTo(s, x, run) { const c = this.cat; for (const n of this.route(c.surf, s)) { const gx = n === s ? clamp(x, n.x1, n.x2) : clamp(c.x, n.x1, n.x2); yield* this.walk(clamp(gx, c.surf.x1, c.surf.x2), run); yield* this.jump(n, gx); } yield* this.walk(x, run); }
-  *eat() { this.busy = 'eat'; yield* this.goTo(this.home, this.bowl - 17, true); this.cat.x = this.bowl - 17; yield* this.face(1); while (this.poured < 1.1) { this.set('sit'); yield; } this.set('eat'); while (this.food > 0) { this.cat.meal = this.food; this.food = Math.max(0, this.food - (yield) / 5.5); } this.love(2); yield* this.act('groom', 3.5); }
+  *eat() { this.busy = 'eat'; yield* this.goTo(this.home, this.bowl - BOWL, true); this.cat.x = this.bowl - BOWL; yield* this.face(1); while (this.poured < 1.1) { this.set('sit'); yield; } this.set('eat'); while (this.food > 0) { this.cat.meal = this.food; this.food = Math.max(0, this.food - (yield) / 5.5); } this.love(2); yield* this.walk(this.bowl - 27); yield* this.act('groom', 3.5); }
   *bedtime() { if (this.cat.surf !== this.home) yield* this.goTo(this.home, this.home.x1 + rnd(0.35, 0.6) * (this.home.x2 - this.home.x1)); yield* this.act('loaf', 1.2); this.set('sleep'); while (true) yield; }
 
   /* ---------- What next? ---------- */

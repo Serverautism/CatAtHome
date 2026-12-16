@@ -25,3 +25,6 @@ export const leap = (y0, y1, hop, gravity = 640) => {
 };
 /** Body angle in flight: nose up while rising, nose down while falling, level for long flat jumps */
 export const pitch = (vx, vy, up = 1.22, down = 1.22) => Math.max(-up, Math.min(down, Math.atan2(vy, Math.max(12, Math.abs(vx)))));
+
+/** Distance between the cat and the middle of the bowl while eating */
+export const BOWL = 13;
